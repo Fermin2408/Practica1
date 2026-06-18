@@ -35,3 +35,54 @@ Read more about using header files in official GCC documentation:
 * Computed Includes
 
 https://gcc.gnu.org/onlinedocs/cpp/Header-Files.html
+
+1. ¿Por qué la variable g_ledRapido debe declararse como volatile? ¿Qué ocurre si se omite esa palabra clave?
+
+    La variable g_ledRapido es compartida entre varias tareas, por lo que su valor puede cambiar en cualquier
+    momento. La palabra clave volatile le indica al compilador que siempre debe leer el valor directamente 
+    de memoria y no asumir que permanece igual entre una instrucción y otra. Si se omite, el compilador 
+    podría optimizar el código utilizando una copia almacenada temporalmente y algunas tareas podrían no 
+    detectar los cambios realizados por otras, provocando comportamientos inesperados.
+
+2. ¿En qué momento exacto aparece el mensaje [IDLE] en la terminal? Describe el estado de las cuatro tareas en ese instante.
+
+    El mensaje [IDLE] aparece cuando ninguna de las tareas de usuario necesita ejecutarse y el procesador 
+    queda temporalmente libre. En ese momento las tareas suelen encontrarse esperando algún evento o retardo. 
+    Por ejemplo, la tarea del LED puede estar esperando el siguiente cambio de estado, la tarea del botón 
+    esperando una nueva lectura, la tarea del sensor esperando el siguiente periodo de muestreo y la tarea de
+    monitoreo esperando el siguiente segundo para imprimir información. Como ninguna requiere tiempo de 
+    CPU en ese instante, FreeRTOS ejecuta la tarea Idle.
+
+3. ¿Qué diferencia existe entre vTaskDelay() y vTaskDelayUntil()? ¿En cuál de las tareas de esta práctica sería más apropiado usar vTaskDelayUntil()?
+
+    vTaskDelay() retrasa una tarea durante un tiempo determinado contado a partir del momento en que se 
+    ejecuta la instrucción. En cambio, vTaskDelayUntil() mantiene una periodicidad más exacta porque 
+    calcula el siguiente instante de ejecución tomando como referencia un tiempo fijo. En esta práctica 
+    sería especialmente útil en la tarea de monitoreo o en la tarea del sensor, ya que ambas requieren 
+    ejecutarse a intervalos regulares y constantes.
+
+4. ¿Por qué vTaskLedRapido tiene prioridad menor que vTaskMonitor? Describe qué ocurriría si se invirtieran esas prioridades.
+
+    La tarea de monitoreo tiene una prioridad mayor porque proporciona información importante sobre el 
+    estado del sistema, como el uso de memoria y la ejecución de las tareas. El LED, aunque es útil para 
+    visualizar el funcionamiento, no es crítico para la supervisión del sistema. Si se invirtieran las 
+    prioridades, el LED podría ejecutarse con mayor frecuencia y retrasar la impresión de información de 
+    monitoreo, dificultando el análisis y depuración del programa.
+
+5. ¿Qué riesgo existe al leer una variable volatile desde dos tareas distintas sin protección? Investiga el concepto de sección crítica.
+
+    Aunque volatile garantiza que el valor se lea directamente de memoria, no evita que dos tareas accedan a 
+    la variable al mismo tiempo. Esto puede generar condiciones de carrera, donde una tarea modifica la 
+    información mientras otra la está leyendo o escribiendo. Como resultado, podrían obtenerse datos 
+    incorrectos o inconsistentes. Para evitar este problema se utilizan mecanismos de sincronización, como 
+    las secciones críticas, que son bloques de código donde se deshabilita temporalmente el cambio de 
+    contexto para asegurar que una operación compartida se complete sin interrupciones.
+
+Conclusión de la práctica 1
+
+    Durante esta práctica se comprendieron los conceptos fundamentales de multitarea en FreeRTOS mediante la 
+    implementación de tareas periódicas, monitoreo del sistema y manejo de eventos. También se observó la 
+    importancia de utilizar variables compartidas de forma adecuada y de entender cómo el planificador 
+    distribuye el tiempo de ejecución entre las tareas. Finalmente, se comprobó que herramientas como los 
+    Idle Hooks, los retardos controlados y los mecanismos de sincronización permiten desarrollar aplicaciones 
+    embebidas más organizadas, seguras y eficientes.
